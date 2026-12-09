@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CRYO SOLENOID — 2D Magnetic Puzzle Vehicle Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="cryo-backdrop" aria-hidden="true">
+    <div class="cryo-grid-bg"></div>
+    <div class="cryo-glow cryo-glow-1"></div>
+    <div class="cryo-glow cryo-glow-2"></div>
+    <canvas id="bgParticles"></canvas>
+  </div>
+
+  <div id="app">
+    <!-- ==================== MAIN MENU SCREEN ==================== -->
+    <section id="screen-menu" class="screen active" aria-label="Main Menu">
+      <div class="menu-container glass-panel">
+        <div class="vault-badge">CRYOGENIC STORAGE VAULT // SECTOR 09</div>
+        <h1 class="game-title">
+          <span class="title-cryo">CRYO</span>
+          <span class="title-solenoid">SOLENOID</span>
+        </h1>
+        <p class="game-subtitle">
+          Pilot the magnetic rover through sub-zero chambers. Pulse solenoid plungers, time tri-colour phase barriers, and avoid brittle frost fractures.
+        </p>
+
+        <div class="menu-progress-card">
+          <div class="progress-header">
+            <span>VAULT CLEARANCE PROGRESS</span>
+            <span id="menu-progress-text">0 / 20 PHASES</span>
+          </div>
+          <div class="progress-bar-track">
+            <div id="menu-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-stats">
+            <div><span class="stat-label">TOTAL SCORE</span><strong id="menu-total-score">0</strong></div>
+            <div><span class="stat-label">STARS EARNED</span><strong id="menu-total-stars">0 / 60</strong></div>
+            <div><span class="stat-label">NEXT PHASE</span><strong id="menu-next-phase">PHASE 01</strong></div>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary btn-lg">
+            <span class="btn-icon">▶</span>
+            <span id="btn-play-label">PLAY PHASE 01</span>
+          </button>
+          <div class="menu-actions-row">
+            <button id="btn-level-select" class="btn btn-secondary">
+              <span class="btn-icon">❖</span> LEVEL SELECT (20)
+            </button>
+            <button id="btn-instructions" class="btn btn-secondary">
+              <span class="btn-icon">ℹ</span> INSTRUCTIONS
+            </button>
+          </div>
+          <div class="menu-actions-row secondary-controls">
+            <button id="btn-menu-sound" class="btn btn-ghost">
+              <span class="btn-icon">🔊</span> SOUND: ON
+            </button>
+            <button id="btn-reset-progress" class="btn btn-ghost btn-danger-text">
+              ↺ RESET PROGRESS
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL SELECT SCREEN ==================== -->
+    <section id="screen-levels" class="screen" aria-label="Level Selection">
+      <div class="panel-header-bar glass-panel">
+        <button id="btn-levels-back" class="btn btn-ghost">← MAIN MENU</button>
+        <div class="header-center">
+          <h2>VAULT SECTOR SELECTION</h2>
+          <p id="levels-summary-text">0 / 20 Phases Completed • 0 Total Score</p>
+        </div>
+        <div class="tier-legend">
+          <span class="badge badge-cyan">20 PLAYABLE PHASES</span>
+        </div>
+      </div>
+
+      <div id="levels-container" class="levels-scroll-area">
+        <!-- Populated dynamically into 4 Cryo Tiers (1-5, 6-10, 11-15, 16-20) -->
+      </div>
+    </section>
+
+    <!-- ==================== INSTRUCTIONS SCREEN ==================== -->
+    <section id="screen-instructions" class="screen" aria-label="Instructions">
+      <div class="instructions-container glass-panel">
+        <div class="instructions-header">
+          <h2>SOLENOID PILOT BRIEFING</h2>
+          <button id="btn-inst-back" class="btn btn-ghost">← BACK</button>
+        </div>
+
+        <div class="instructions-grid">
+          <div class="inst-card">
+            <h3>1. CONTROLS &amp; MOVEMENT</h3>
+            <ul class="key-list">
+              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Drive Magnetic Rover</li>
+              <li><kbd>SPACE</kbd> or <kbd>E</kbd> Emit <strong>Magnetic Pulse</strong></li>
+              <li><kbd>R</kbd> Restart Current Phase</li>
+              <li><kbd>P</kbd> or <kbd>ESC</kbd> Pause / Resume</li>
+            </ul>
+            <p class="inst-note">On touch screens, use the on-screen D-Pad and PULSE trigger.</p>
+          </div>
+
+          <div class="inst-card">
+            <h3>2. TRI-COLOUR PHASE BARRIERS</h3>
+            <div class="phase-legend">
+              <div class="phase-item">
+                <span class="phase-dot dot-cyan"></span>
+                <div>
+                  <strong>CYAN — STABILIZED (OPEN)</strong>
+                  <p>Safe to drive through freely.</p>
+                </div>
+              </div>
+              <div class="phase-item">
+                <span class="phase-dot dot-amber"></span>
+                <div>
+                  <strong>AMBER — PHASE SHIFT (WARNING)</strong>
+                  <p>Closing soon! Pass quickly before containment locks.</p>
+                </div>
+              </div>
+              <div class="phase-item">
+                <span class="phase-dot dot-red"></span>
+                <div>
+                  <strong>RED — CONTAINMENT LOCK</strong>
+                  <p>Impassable plasma wall. Impact damages Hull Integrity!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inst-card">
+            <h3>3. MAGNETIC PLUNGERS &amp; CONDUITS</h3>
+            <p>
+              Drive near a glowing <strong>Solenoid Plunger</strong> (inside its dashed ring) and fire a
+              <strong>Magnetic Pulse (<kbd>SPACE</kbd>)</strong>.
+            </p>
+            <p>
+              Plungers send power along glowing floor conduits to unlock <strong>Cryo-Gates</strong>,
+              extend <strong>Hard-Light Bridges</strong> over voids, stabilize barriers to CYAN, or disable magnetic coils.
+            </p>
+          </div>
+
+          <div class="inst-card">
+            <h3>4. HAZARDS &amp; SCORING</h3>
+            <p>
+              <strong class="text-frost">Brittle Frost Fractures:</strong> Cracked glowing ice tiles shatter on contact, damaging Hull Integrity and knocking your rover back. Steer around them!
+            </p>
+            <p>
+              <strong class="text-mag">Magnetic Obstacles:</strong> Flux coils push or pull your rover; patrolling Mag-Sentinels damage Hull on contact.
+            </p>
+            <p>
+              Reach the glowing <strong>Cryo Extraction Beacon</strong> with high Hull Integrity and fast time for 3 Stars!
+            </p>
+          </div>
+        </div>
+
+        <div class="instructions-footer">
+          <button id="btn-inst-play" class="btn btn-primary">LAUNCH MISSION →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="screen-game" class="screen" aria-label="Gameplay">
+      <header class="game-hud glass-panel">
+        <div class="hud-left">
+          <button id="btn-hud-pause" class="btn btn-icon-only" title="Pause (P / Esc)">❚❚</button>
+          <button id="btn-hud-restart" class="btn btn-icon-only" title="Restart Phase (R)">↺</button>
+          <button id="btn-hud-sound" class="btn btn-icon-only" title="Toggle Sound">🔊</button>
+          <div class="hud-phase-info">
+            <span id="hud-phase-badge" class="hud-badge">PHASE 01 / 20</span>
+            <span id="hud-phase-name" class="hud-title">INITIALIZATION</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-metric">
+            <span class="metric-label">HULL INTEGRITY</span>
+            <div id="hud-hull-bars" class="hull-bars" aria-label="Hull Integrity">
+              <span class="hull-pip active"></span>
+              <span class="hull-pip active"></span>
+              <span class="hull-pip active"></span>
+            </div>
+          </div>
+          <div class="hud-metric">
+            <span class="metric-label">SCORE</span>
+            <strong id="hud-score" class="metric-value">0</strong>
+          </div>
+          <div class="hud-metric">
+            <span class="metric-label">TIME</span>
+            <strong id="hud-time" class="metric-value">00.0s</strong>
+          </div>
+          <div class="hud-metric">
+            <span class="metric-label">PULSES</span>
+            <strong id="hud-pulses" class="metric-value">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div id="hud-hint-pill" class="hud-hint-pill">WASD / Arrows • Space: Pulse</div>
+        </div>
+      </header>
+
+      <div class="canvas-stage">
+        <div class="canvas-frame">
+          <canvas id="gameCanvas" width="960" height="576"></canvas>
+          <div id="toast-banner" class="toast-banner" aria-live="polite"></div>
+        </div>
+
+        <!-- Touch / Compact Responsive Controls -->
+        <div id="touch-controls" class="touch-controls" aria-label="Touch Controls">
+          <div class="dpad">
+            <button class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">▲</button>
+            <button class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">◀</button>
+            <button class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">▶</button>
+            <button class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">▼</button>
+          </div>
+          <button id="btn-touch-pulse" class="btn-pulse-touch" aria-label="Magnetic Pulse">
+            <span>PULSE</span>
+            <small>SPACE</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== OVERLAY MODALS ==================== -->
+    <!-- PAUSE MODAL -->
+    <div id="modal-pause" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="modal-card glass-panel">
+        <div class="modal-eyebrow">SYSTEM SUSPENDED</div>
+        <h2 id="pause-title">PHASE PAUSED</h2>
+        <p id="pause-phase-subtitle" class="modal-sub">Phase 01 — Initialization</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary">▶ RESUME</button>
+          <button id="btn-pause-restart" class="btn btn-secondary">↺ RESTART PHASE</button>
+          <button id="btn-pause-instructions" class="btn btn-secondary">ℹ INSTRUCTIONS</button>
+          <button id="btn-pause-levels" class="btn btn-ghost">❖ LEVEL SELECT</button>
+          <button id="btn-pause-menu" class="btn btn-ghost">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE MODAL -->
+    <div id="modal-complete" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+      <div class="modal-card glass-panel modal-complete-card">
+        <div id="complete-eyebrow" class="modal-eyebrow text-cyan">EXTRACTION CONFIRMED</div>
+        <h2 id="complete-title">PHASE CLEARED</h2>
+        <p id="complete-subtitle" class="modal-sub">Phase 01 Complete</p>
+
+        <div id="complete-stars" class="stars-display" aria-label="Star Rating">
+          <span class="star">★</span>
+          <span class="star">★</span>
+          <span class="star">★</span>
+        </div>
+
+        <div class="score-breakdown">
+          <div class="score-row"><span>Base Clearance</span><strong id="sc-base">+500</strong></div>
+          <div class="score-row"><span>Time Efficiency</span><strong id="sc-time">+0</strong></div>
+          <div class="score-row"><span>Hull Integrity Bonus</span><strong id="sc-hull">+0</strong></div>
+          <div class="score-row"><span>Pulse Precision</span><strong id="sc-pulse">+0</strong></div>
+          <div class="score-row score-total"><span>PHASE SCORE</span><strong id="sc-total">0</strong></div>
+        </div>
+        <div id="complete-highscore-badge" class="highscore-badge hidden">★ NEW PERSONAL RECORD ★</div>
+
+        <div class="modal-actions">
+          <button id="btn-next-level" class="btn btn-primary btn-lg">NEXT PHASE →</button>
+          <div class="modal-actions-row">
+            <button id="btn-complete-replay" class="btn btn-secondary">↺ REPLAY</button>
+            <button id="btn-complete-levels" class="btn btn-secondary">❖ LEVELS</button>
+          </div>
+          <button id="btn-complete-menu" class="btn btn-ghost">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="modal-gameover" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="modal-card glass-panel modal-gameover-card">
+        <div class="modal-eyebrow text-red">CRITICAL FAILURE</div>
+        <h2 id="gameover-title">HULL BREACHED</h2>
+        <p id="gameover-reason" class="modal-sub">Solenoid containment failed.</p>
+        <div class="gameover-stats">
+          <div><span>PHASE</span><strong id="go-phase">01</strong></div>
+          <div><span>SURVIVAL TIME</span><strong id="go-time">0.0s</strong></div>
+          <div><span>SCORE</span><strong id="go-score">0</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-gameover-retry" class="btn btn-primary">↺ RETRY PHASE</button>
+          <button id="btn-gameover-levels" class="btn btn-secondary">❖ LEVEL SELECT</button>
+          <button id="btn-gameover-menu" class="btn btn-ghost">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
